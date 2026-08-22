@@ -1,0 +1,92 @@
+{
+  "table_1603.png": {
+    "supported_categories": [
+      "lookup_by_header",
+      "kth_row_value",
+      "comparison_argmax",
+      "consistency_diff_total",
+      "count_equals",
+      "total_row_value"
+    ],
+    "questions": [
+      "What is the “Matériaux utilisés (**)” value for the row where “N° dent ou localisation” = 26?",
+      "In the “Montant non remboursé Assurance Maladie Obligatoire” column, what is the value for the 1st data row?",
+      "Which row has the highest “Base de remboursement de l'Assurance Maladie Obligatoire”? Return the value of “N° de traitem ent”.",
+      "What is the sum of “Base de remboursement de l'Assurance Maladie Obligatoire” minus the sum of “Reste à charge”?",
+      "How many rows are “26” in “N° dent ou localisation”?",
+      "What is the TOTAL of “Honoraires”?"
+    ],
+    "answers": [
+      "3",
+      "420,00",
+      "1",
+      "-320,00",
+      "1",
+      "490,00"
+    ],
+    "categories": [
+      "lookup_by_header",
+      "kth_row_value",
+      "comparison_argmax",
+      "consistency_diff_total",
+      "count_equals",
+      "total_row_value"
+    ]
+  },
+  "table_1606.png": {
+    "supported_categories": [
+      "lookup_by_header",
+      "kth_row_value",
+      "count_equals"
+    ],
+    "questions": [
+      "What is the “Montant non remboursé AMO” value for the row where “cotation CCAM, NGAP ou acte HN” = HBMD460?",
+      "In the “Montant non remboursé AMO” column, what is the value for the 1st data row?",
+      "How many rows are “HBMD460” in “cotation CCAM, NGAP ou acte HN”?"
+    ],
+    "answers": [
+      "640,00",
+      "640,00",
+      "1"
+    ],
+    "categories": [
+      "lookup_by_header",
+      "kth_row_value",
+      "count_equals"
+    ]
+  },
+  "table_1620.png": {
+    "supported_categories": [
+      "lookup_list_by_header",
+      "aggregation_sum",
+      "aggregation_sum_conditional",
+      "comparison_argmax_rows",
+      "consistency_diff_total",
+      "total_row_value"
+    ],
+    "questions": [
+      "What are all the “Montant non remboursé Assurance Maladie obligatoire” values for rows where “Nature de l'acte” = Inlay Core libre? Return a comma-separated list in table order.",
+      "What is the sum of “Honoraires dont prix de vente du dispositif médical”?",
+      "What is the sum of “Base de remboursement Assurance Maladie obligatoire” for rows where “Nature de l'acte” = Inlay Core libre?",
+      "Which rows have the highest “Honoraires dont prix de vente du dispositif médical”? Return the values of “N° de Traitement” comma-separated in table order.",
+      "What is the sum of “Honoraires dont prix de vente du dispositif médical” minus the sum of “Montant non remboursé Assurance Maladie obligatoire”?",
+      "What is the TOTAL of “Honoraires dont prix de vente du dispositif médical”?"
+    ],
+    "answers": [
+      "176,00 €, 176,00 €",
+      "1560,00 €",
+      "180,00 €",
+      "1, 2",
+      "252,00 €",
+      "1 560,00 €"
+    ],
+    "categories": [
+      "lookup_list_by_header",
+      "aggregation_sum",
+      "aggregation_sum_conditional",
+      "comparison_argmax_rows",
+      "consistency_diff_total",
+      "total_row_value"
+    ]
+  }
+}

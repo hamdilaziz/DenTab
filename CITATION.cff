@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use DenTab in your research, please cite the associated paper."
+title: "DenTab"
+type: software
+authors:
+  - family-names: Hamdi
+    given-names: Laziz
+  - family-names: Tamasna
+    given-names: Amine
+  - family-names: Paquet
+    given-names: Thierry
+repository-code: "https://github.com/hamdilaziz/DenTab"
+url: "https://zenodo.org/records/22058372"
+preferred-citation:
+  type: conference-paper
+  title: "DenTab: A Dataset for Table Recognition and Visual QA on Real-World Dental Estimates"
+  authors:
+    - family-names: Hamdi
+      given-names: Laziz
+    - family-names: Tamasna
+      given-names: Amine
+    - family-names: Paquet
+      given-names: Thierry
+  collection-title: "Pattern Recognition"
+  year: 2027
+  start: 265
+  end: 279
+  doi: "10.1007/978-3-032-31663-9_18"

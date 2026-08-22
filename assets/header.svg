@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="330" viewBox="0 0 1400 330">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1736"/><stop offset="1" stop-color="#183d67"/></linearGradient></defs>
+<rect width="1400" height="330" rx="28" fill="url(#g)"/>
+<g fill="none" stroke="#7dd3fc" opacity=".22"><path d="M930 40h380v240H930z"/><path d="M930 105h380M930 170h380M930 235h380M1030 40v240M1140 40v240M1240 40v240"/></g>
+<text x="80" y="140" fill="white" font-family="Arial, sans-serif" font-size="88" font-weight="700">DenTab</text>
+<text x="84" y="195" fill="#bfe6ff" font-family="Arial, sans-serif" font-size="26">Real-world Table Recognition + Visual QA</text>
+<text x="84" y="245" fill="#d9e5f2" font-family="Arial, sans-serif" font-size="20">2,000 tables  •  2,208 questions  •  11 categories  •  Table Router</text>
+<circle cx="1190" cy="165" r="84" fill="#fff" opacity=".08"/><path d="M1135 167h110M1190 112v110" stroke="#fff" stroke-width="9" opacity=".6"/>
+</svg>

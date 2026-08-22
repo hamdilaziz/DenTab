@@ -1,0 +1,22 @@
+use_model_router: true
+use_model_planner: true
+use_model_repair: false
+max_repair_rounds: 1
+allow_fuzzy_header_override: false
+
+target_categories:
+  - aggregation_sum
+  - aggregation_sum_conditional
+  - consistency_diff_total
+  - count_equals
+  - comparison_argmax
+  - comparison_argmax_rows
+  - total_row_value
+
+max_new_tokens:
+  baseline_html: 512
+  baseline_image: 1024
+  tsr: 4096
+  route: 256
+  plan: 1024
+  repair: 512

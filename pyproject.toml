@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dentab"
+version = "1.0.0"
+description = "Benchmark toolkit for DenTab: real-world table recognition and TableVQA"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [
+  {name = "Laziz Hamdi"},
+  {name = "Amine Tamasna"},
+  {name = "Thierry Paquet"},
+]
+keywords = ["document-ai", "table-recognition", "table-vqa", "vision-language-models", "benchmark"]
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "Pillow>=10",
+  "beautifulsoup4>=4.12",
+  "lxml>=5",
+  "PyYAML>=6",
+  "tqdm>=4.66",
+]
+
+[project.urls]
+Homepage = "https://github.com/hamdilaziz/DenTab"
+Paper = "https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18"
+Dataset = "https://zenodo.org/records/22058372"
+
+[project.optional-dependencies]
+hf = [
+  "torch>=2.4",
+  "transformers>=4.50",
+  "accelerate>=1.0",
+  "huggingface-hub>=0.25",
+  "mistral-common>=1.8.6",
+]
+vllm = ["torch>=2.4", "vllm>=0.8"]
+app = ["streamlit>=1.40", "streamlit-aggrid>=1.0"]
+eval = ["apted>=1.0.3", "grits-metric>=0.1"]
+dev = ["pytest>=8", "ruff>=0.8", "matplotlib>=3.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
