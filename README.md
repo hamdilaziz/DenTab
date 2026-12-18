@@ -27,7 +27,7 @@
 
 > [!NOTE]
 > **News**
-> - **2026-12** — Dataset **v1.1** on Zenodo ([DOI 10.5281/zenodo.25398008](https://doi.org/10.5281/zenodo.25398008)): tables showing personal information were replaced, and image metadata (`width`/`height`) and checksums were corrected. See the [changelog](CHANGELOG.md).
+> - **2026-12** — Dataset **v1.1** on Zenodo ([DOI 10.5281/zenodo.25398008](https://doi.org/10.5281/zenodo.25398008)): image metadata (`width`/`height`) and checksums were corrected. See the [changelog](CHANGELOG.md).
 > - **2026** — DenTab is published in *Pattern Recognition* (Springer, LNCS), pp. 265–279.
 
 ---
