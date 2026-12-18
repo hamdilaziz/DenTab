@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .base import Backend
+from .base import Backend, merge_system_into_user
 
 
 def get_stop_strings(model_id: str):
@@ -34,6 +34,7 @@ def model_init_overrides(model_id: str):
 def _pick_dtype():
     try:
         import torch
+
         if torch.cuda.is_available():
             return "bfloat16" if torch.cuda.is_bf16_supported() else "float16"
     except Exception:
@@ -80,11 +81,7 @@ class VLLMBackend(Backend):
             user = next((m for m in messages if m.get("role") == "user"), None)
             if user is None:
                 raise
-            content = user["content"]
-            if isinstance(content, list):
-                content = list(content) + [{"type": "text", "text": str(system)}]
-            else:
-                content = (str(system) + "\n\n" + str(content)).strip()
+            content = merge_system_into_user(str(system), user["content"])
             output = self.llm.chat(
                 [{"role": "user", "content": content}],
                 sampling_params=sampling,

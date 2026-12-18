@@ -4,11 +4,19 @@ import json
 import re
 from collections import defaultdict
 
+from ..io import select_model_predictions
+
 
 def normalize_answer(value) -> str:
-    """Normalize whitespace/case while otherwise preserving answer text."""
-    text = str(value if value is not None else "").strip().lower().replace("\u00a0", " ")
-    return re.sub(r"\s+", " ", text)
+    """Exact-match normalization used in the paper.
+
+    Lowercases, collapses whitespace, drops currency symbols and removes spaces before
+    ``,``/``.``. Numbers are otherwise compared as text (``"12,50"`` != ``"12.50"``).
+    """
+    text = str(value if value is not None else "").replace("\u00a0", " ").lower()
+    text = text.replace("€", "").replace("$", "").replace("£", "")
+    text = re.sub(r"\s+", " ", text).strip()
+    return text.replace(" ,", ",").replace(" .", ".")
 
 
 def _read_json(value):
@@ -21,9 +29,11 @@ def _read_json(value):
 def evaluate_tqa(labels, predictions, model_id=None):
     """Compute exact-match accuracy overall and per QA category."""
     labels = _read_json(labels)
-    predictions = _read_json(predictions)
-    if model_id and model_id in predictions:
-        predictions = predictions[model_id]
+    predictions = select_model_predictions(
+        _read_json(predictions),
+        model_id,
+        is_entry=lambda value: isinstance(value, dict) and "answers" in value,
+    )
 
     total = 0
     correct = 0

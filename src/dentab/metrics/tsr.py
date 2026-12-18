@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Iterable
+from pathlib import Path
 
 import pandas as pd
 from bs4 import BeautifulSoup
 
 from ..html_utils import sanitize_table_html
-from ..io import load_json
+from ..io import load_json, select_model_predictions
 
 
 @dataclass
@@ -17,7 +17,7 @@ class _Node:
     rowspan: int = 1
     colspan: int = 1
     content: str = ""
-    children: list["_Node"] = field(default_factory=list)
+    children: list[_Node] = field(default_factory=list)
 
 
 def _levenshtein(a: str, b: str) -> int:
@@ -85,6 +85,8 @@ def teds_score(true_html: str, pred_html: str, *, structure_only: bool = False) 
 
     true_tree = _tree(true_html)
     pred_tree = _tree(pred_html)
+    if _node_count(pred_tree) <= 1:
+        return 0.0  # empty or unparsable prediction (same convention as the paper's evaluation)
     distance = float(APTED(true_tree, pred_tree, _Config()).compute_edit_distance())
     return max(0.0, 1.0 - distance / max(_node_count(true_tree), _node_count(pred_tree), 1))
 
@@ -142,7 +144,12 @@ def _adjacency_edges(html: str) -> Counter:
 
 
 def adjacency_prf(true_html: str, pred_html: str):
-    """Cell-adjacency precision/recall/F1 based on touching logical cell regions."""
+    """Cell-adjacency precision/recall/F1 over touching logical cells (exact lowercased text).
+
+    This is a lightweight, dependency-free variant. It is *not* the ICDAR 2013/2019
+    adjacency-relation tool (IoU-thresholded, empty cells skipped), so its values are not
+    directly comparable to adjacency scores reported with that tool.
+    """
     true_edges = _adjacency_edges(true_html)
     pred_edges = _adjacency_edges(pred_html)
     tp = sum((true_edges & pred_edges).values())
@@ -155,29 +162,29 @@ def adjacency_prf(true_html: str, pred_html: str):
 
 
 def grits_top_score(true_html: str, pred_html: str) -> float:
-    try:
-        from grits import grits_top, html_to_grids
-    except ImportError as exc:
-        raise RuntimeError("GriTS evaluation requires `pip install -e '.[eval]'`.") from exc
-    true_grid = html_to_grids(sanitize_table_html(true_html))["top"]
-    pred_grid = html_to_grids(sanitize_table_html(pred_html))["top"]
-    score, _, _ = grits_top(true_grid, pred_grid)
-    return float(score)
+    """GriTS-Top with the implementation used in the paper (0 for empty predictions)."""
+    from .grits import grits_top_only_fast
+
+    return grits_top_only_fast(sanitize_table_html(true_html), sanitize_table_html(pred_html))
 
 
 def evaluate_tsr(annotations_csv, predictions_json, model_id=None, *, include_grits=True):
+    """Score TSR predictions against ``annotations_csv``.
+
+    A missing prediction counts as an empty table (score 0); the number of missing
+    files is reported as ``num_missing`` so that evaluating on the wrong split is visible.
+    """
     annotations = pd.read_csv(annotations_csv)
-    predictions = load_json(predictions_json, {})
-    if model_id and isinstance(predictions.get(model_id), dict):
-        predictions = predictions[model_id]
-    elif model_id is None and predictions and all(isinstance(v, dict) for v in predictions.values()):
-        # Standard runner output is nested by model. Auto-select only when unambiguous.
-        if len(predictions) == 1:
-            predictions = next(iter(predictions.values()))
+    predictions = load_json(predictions_json, {}) if isinstance(predictions_json, (str, Path)) else predictions_json
+    predictions = select_model_predictions(predictions, model_id, is_entry=lambda value: isinstance(value, str))
 
     scores = []
+    missing = 0
     for row in annotations.itertuples(index=False):
-        pred = predictions.get(row.filename, "") if isinstance(predictions, dict) else ""
+        pred = predictions.get(row.filename)
+        if pred is None:
+            missing += 1
+            pred = ""
         item = {
             "filename": row.filename,
             "teds": teds_score(row.html, pred, structure_only=False),
@@ -190,7 +197,7 @@ def evaluate_tsr(annotations_csv, predictions_json, model_id=None, *, include_gr
         scores.append(item)
 
     if not scores:
-        return {"num_samples": 0, "metrics": {}, "per_sample": []}
+        return {"num_samples": 0, "num_missing": 0, "metrics": {}, "per_sample": []}
     metric_names = [k for k in scores[0] if k != "filename"]
     metrics = {name: sum(item[name] for item in scores) / len(scores) for name in metric_names}
-    return {"num_samples": len(scores), "metrics": metrics, "per_sample": scores}
+    return {"num_samples": len(scores), "num_missing": missing, "metrics": metrics, "per_sample": scores}

@@ -4,14 +4,23 @@ import difflib
 import json
 import re
 from collections import Counter
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
-from typing import Any, Optional
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Any
 
 from bs4 import BeautifulSoup
 
 TOTAL_TOKENS = {
-    "total", "totaux", "totals", "t.t.c", "ttc", "grand total",
-    "sous-total", "sous total", "subtotal", "total général", "total general",
+    "total",
+    "totaux",
+    "totals",
+    "t.t.c",
+    "ttc",
+    "grand total",
+    "sous-total",
+    "sous total",
+    "subtotal",
+    "total général",
+    "total general",
 }
 
 ROUTER_TARGET_CATEGORIES = {
@@ -39,24 +48,67 @@ ALL_CATEGORIES = [
 ]
 
 _NA_KW = {"n/a", "na", "empty", "blank", "missing", "vide", "aucun", "none"}
-_ARITH_KW_TOTAL = ("grand total", "total général", "total general", "total row", "ligne total", "subtotal row", "ligne sous-total", "sous-total", "subtotal", "what is the total", "total of")
+_ARITH_KW_TOTAL = (
+    "grand total",
+    "total général",
+    "total general",
+    "total row",
+    "ligne total",
+    "subtotal row",
+    "ligne sous-total",
+    "sous-total",
+    "subtotal",
+    "what is the total",
+    "total of",
+)
 _ARITH_KW_DIFF = ("minus the sum of", "difference", "différence", " moins ")
 _ARITH_KW_SUM = ("sum of", "somme", "addition")
 _ARITH_KW_WHERE = ("for rows where", "where", "pour les lignes", "où")
 _ARITH_KW_COUNT = ("how many rows", "count", "combien")
 _ARITH_KW_MAX = ("highest", "maximum", "argmax", "plus élevé", "le plus")
 _RETRIEVAL_HINTS = (
-    "value in", "valeur", "in the row where", "row where", "for the row", "pour la ligne",
-    "dans la ligne", "ligne où", "corresponding to", "correspondant", "under the column",
-    "dans la colonne", "column", "colonne",
+    "value in",
+    "valeur",
+    "in the row where",
+    "row where",
+    "for the row",
+    "pour la ligne",
+    "dans la ligne",
+    "ligne où",
+    "corresponding to",
+    "correspondant",
+    "under the column",
+    "dans la colonne",
+    "column",
+    "colonne",
 )
 _ARITH_HINTS = (
-    "sum", "somme", "addition", "total of", "difference", "différence", "minus", "moins",
-    "count", "how many", "combien", "maximum", "highest", "plus élevé", "le plus",
+    "sum",
+    "somme",
+    "addition",
+    "total of",
+    "difference",
+    "différence",
+    "minus",
+    "moins",
+    "count",
+    "how many",
+    "combien",
+    "maximum",
+    "highest",
+    "plus élevé",
+    "le plus",
 )
 _TOTAL_ROW_STRONG = (
-    "grand total", "total général", "total general", "total row", "ligne total",
-    "subtotal row", "ligne sous-total", "sous-total", "subtotal",
+    "grand total",
+    "total général",
+    "total general",
+    "total row",
+    "ligne total",
+    "subtotal row",
+    "ligne sous-total",
+    "sous-total",
+    "subtotal",
 )
 
 
@@ -68,7 +120,7 @@ def norm(value: Any) -> str:
     return re.sub(r"[“”\"'.,:;]", "", clean_text(value).lower()).strip()
 
 
-def extract_first_json_obj(text: str) -> Optional[dict]:
+def extract_first_json_obj(text: str) -> dict | None:
     if not text:
         return None
     s = str(text).strip()
@@ -112,23 +164,28 @@ def veto_arithmetic_router(category: str, question: str) -> bool:
     return False
 
 
+def _has_keyword(text: str, keywords) -> bool:
+    """Whole-word keyword test (``"na"`` must not match inside ``"nature"``)."""
+    return any(re.search(rf"(?<!\w){re.escape(norm(k))}(?!\w)", text) for k in keywords)
+
 
 def heuristic_category(question: str) -> str:
+    """Keyword fallback used when the model router is disabled (``use_model_router: false``)."""
     q = norm(question)
-    if any(k in q for k in _NA_KW):
+    if _has_keyword(q, _NA_KW):
         return "na_from_empty"
-    if any(k in q for k in _ARITH_KW_TOTAL):
+    if _has_keyword(q, _ARITH_KW_TOTAL):
         return "total_row_value"
-    if any(k in q for k in _ARITH_KW_DIFF):
+    if _has_keyword(q, _ARITH_KW_DIFF):
         return "consistency_diff_total"
-    if any(k in q for k in _ARITH_KW_SUM):
-        if any(k in q for k in _ARITH_KW_WHERE):
+    if _has_keyword(q, _ARITH_KW_SUM):
+        if _has_keyword(q, _ARITH_KW_WHERE):
             return "aggregation_sum_conditional"
         return "aggregation_sum"
-    if any(k in q for k in _ARITH_KW_COUNT):
+    if _has_keyword(q, _ARITH_KW_COUNT):
         return "count_equals"
-    if any(k in q for k in _ARITH_KW_MAX):
-        if "rows" in q or "lignes" in q or "quels" in q or "which rows" in q:
+    if _has_keyword(q, _ARITH_KW_MAX):
+        if _has_keyword(q, ("rows", "lignes", "quels", "which rows")):
             return "comparison_argmax_rows"
         return "comparison_argmax"
     return "other"
@@ -138,14 +195,21 @@ def reconcile_route_categories(model_categories, questions, allowed_categories):
     """Conservative reconciliation helper retained for custom Router configurations."""
     allowed = set(allowed_categories or ALL_CATEGORIES)
     out = []
-    for model_cat, question in zip(model_categories, questions):
+    for model_cat, question in zip(model_categories, questions, strict=False):
         model_cat = str(model_cat) if str(model_cat) in allowed else "other"
         heuristic = heuristic_category(question)
         if model_cat in ROUTER_TARGET_CATEGORIES and heuristic not in ROUTER_TARGET_CATEGORIES:
             out.append("other")
-        elif model_cat not in ROUTER_TARGET_CATEGORIES and heuristic in ROUTER_TARGET_CATEGORIES and heuristic in allowed:
+        elif (
+            model_cat not in ROUTER_TARGET_CATEGORIES and heuristic in ROUTER_TARGET_CATEGORIES and heuristic in allowed
+        ):
             out.append(heuristic)
-        elif model_cat in ROUTER_TARGET_CATEGORIES and heuristic in ROUTER_TARGET_CATEGORIES and heuristic in allowed and heuristic != model_cat:
+        elif (
+            model_cat in ROUTER_TARGET_CATEGORIES
+            and heuristic in ROUTER_TARGET_CATEGORIES
+            and heuristic in allowed
+            and heuristic != model_cat
+        ):
             out.append(heuristic)
         else:
             out.append(model_cat)
@@ -157,11 +221,13 @@ def _extract_rows(table):
     for tr in table.find_all("tr"):
         row = []
         for td in tr.find_all(["td", "th"]):
+
             def span(name):
                 try:
                     return max(1, int(td.get(name, 1)))
                 except Exception:
                     return 1
+
             row.append({"text": td.get_text(" ", strip=True), "colspan": span("colspan"), "rowspan": span("rowspan")})
         if row:
             rows.append(row)
@@ -236,11 +302,13 @@ def html_to_table_json(table_html: str):
         role = row_role(row)
         if role in {"total", "subtotal"}:
             total_indices.append(source_idx)
-        rows.append({
-            "row_index": len(rows) + 1,
-            "row_role": role,
-            "cells": {h: (v or "N/A") for h, v in zip(headers, row)},
-        })
+        rows.append(
+            {
+                "row_index": len(rows) + 1,
+                "row_role": role,
+                "cells": {h: (v or "N/A") for h, v in zip(headers, row, strict=False)},
+            }
+        )
     return {"headers": headers, "rows": rows, "meta": {"ncols": ncols, "total_row_idx_0based": total_indices}}
 
 
@@ -255,7 +323,7 @@ def tablejson_to_exec_table(table_json):
     }
 
 
-def parse_number(cell) -> Optional[Decimal]:
+def parse_number(cell) -> Decimal | None:
     s = re.sub(r"[^\d.,\-+ ]", "", str(cell or "")).replace(" ", "")
     if not s:
         return None
@@ -280,7 +348,9 @@ def header_to_index(headers, header, allow_fuzzy=False):
         c = norm(candidate)
         if (needle in c or c in needle) and len(needle) > 3 and len(c) > 3:
             return i
-    scores = [(difflib.SequenceMatcher(None, needle, norm(candidate)).ratio(), i) for i, candidate in enumerate(headers)]
+    scores = [
+        (difflib.SequenceMatcher(None, needle, norm(candidate)).ratio(), i) for i, candidate in enumerate(headers)
+    ]
     scores.sort(reverse=True)
     return scores[0][1] if scores and scores[0][0] >= 0.85 else None
 
@@ -335,11 +405,13 @@ def exec_ops(table, ops, *, list_mode=False, strict=True):
             c = column(op.get("col"))
             reverse = str(op.get("order", "asc")).lower() == "desc"
             numeric = bool(op.get("numeric", False))
+
             def key(i):
                 if numeric:
                     value = parse_number(cell(i, c))
                     return (value is None, value or Decimal(0))
                 return norm(cell(i, c))
+
             current = sorted(current, key=key, reverse=reverse)
             continue
 
@@ -382,7 +454,9 @@ def exec_ops(table, ops, *, list_mode=False, strict=True):
             else:
                 c = column(op.get("col"))
                 value = norm(op.get("value"))
-                count = sum(norm(cell(i, c)) == value or (len(value) > 2 and value in norm(cell(i, c))) for i in current)
+                count = sum(
+                    norm(cell(i, c)) == value or (len(value) > 2 and value in norm(cell(i, c))) for i in current
+                )
                 produced.append(str(count))
                 trace.append({"step_i": step_i, "op": name, "count": count, "col": str(op.get("col"))})
             continue
@@ -394,7 +468,11 @@ def exec_ops(table, ops, *, list_mode=False, strict=True):
             if not scored:
                 raise DSLExecError("ARGMAX no numeric values")
             best = max(score for score, _ in scored)
-            winners = [i for score, i in scored if score == best] if op.get("all_ties", False) else [max(scored, key=lambda x: x[0])[1]]
+            winners = (
+                [i for score, i in scored if score == best]
+                if op.get("all_ties", False)
+                else [max(scored, key=lambda x: x[0])[1]]
+            )
             ret = op.get("return", "row_index")
             trace.append({"step_i": step_i, "op": name, "numeric_count": len(scored), "return": ret})
             if str(ret).startswith("col:"):
@@ -464,8 +542,12 @@ def ensure_invariants(category, ops, table_json):
     out = rewrite_where_into_filters(out)
 
     arithmetic_categories = {
-        "aggregation_sum", "aggregation_sum_conditional", "consistency_diff_total",
-        "count_equals", "comparison_argmax", "comparison_argmax_rows",
+        "aggregation_sum",
+        "aggregation_sum_conditional",
+        "consistency_diff_total",
+        "count_equals",
+        "comparison_argmax",
+        "comparison_argmax_rows",
     }
     if category == "total_row_value":
         if not any(str(op.get("op")).upper() == "KEEP_ROLES" for op in out):
@@ -478,7 +560,9 @@ def ensure_invariants(category, ops, table_json):
                 op["k"] = "last"
         return out, notes
 
-    if category in arithmetic_categories and not any(str(op.get("op")).upper() in {"EXCLUDE_ROLES", "KEEP_ROLES"} for op in out):
+    if category in arithmetic_categories and not any(
+        str(op.get("op")).upper() in {"EXCLUDE_ROLES", "KEEP_ROLES"} for op in out
+    ):
         out.insert(0, {"op": "EXCLUDE_ROLES", "roles": ["total", "subtotal"]})
         notes.append("Inserted EXCLUDE_ROLES(['total','subtotal'])")
     return out, notes
@@ -534,7 +618,9 @@ def _last_trace(trace, op_name):
     return None
 
 
-def router_confident(category, ops_fixed, exec_answer, exec_trace, *, used_fuzzy_header=False, allow_fuzzy_header_override=False):
+def router_confident(
+    category, ops_fixed, exec_answer, exec_trace, *, used_fuzzy_header=False, allow_fuzzy_header_override=False
+):
     """Monotonic selector used by the paper implementation.
 
     The conservative policy intentionally rejects tied-argmax and total-row overrides.
@@ -563,7 +649,6 @@ def router_confident(category, ops_fixed, exec_answer, exec_trace, *, used_fuzzy
     return False
 
 
-
 def detect_fuzzy_usage(table, ops):
     headers = table.get("headers") or []
     for op in ops or []:
@@ -572,10 +657,20 @@ def detect_fuzzy_usage(table, ops):
         for key in ("col", "key_col", "target_col"):
             if isinstance(op.get(key), str):
                 value = op[key]
-                if header_to_index(headers, value, allow_fuzzy=False) is None and header_to_index(headers, value, allow_fuzzy=True) is not None:
+                if (
+                    header_to_index(headers, value, allow_fuzzy=False) is None
+                    and header_to_index(headers, value, allow_fuzzy=True) is not None
+                ):
                     return True
-        if str(op.get("op") or "").upper() == "ARGMAX" and isinstance(op.get("return"), str) and op["return"].startswith("col:"):
+        if (
+            str(op.get("op") or "").upper() == "ARGMAX"
+            and isinstance(op.get("return"), str)
+            and op["return"].startswith("col:")
+        ):
             value = op["return"].split(":", 1)[1]
-            if header_to_index(headers, value, allow_fuzzy=False) is None and header_to_index(headers, value, allow_fuzzy=True) is not None:
+            if (
+                header_to_index(headers, value, allow_fuzzy=False) is None
+                and header_to_index(headers, value, allow_fuzzy=True) is not None
+            ):
                 return True
     return False

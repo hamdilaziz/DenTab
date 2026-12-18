@@ -55,8 +55,13 @@ def route_user(questions, allowed=None):
 
 def plan_user(table_json, questions, categories):
     lines = [
-        "TABLE_JSON:", json.dumps(table_json, ensure_ascii=False), "",
-        "CATEGORY_HINTS:", json.dumps(categories, ensure_ascii=False), "", "Questions:",
+        "TABLE_JSON:",
+        json.dumps(table_json, ensure_ascii=False),
+        "",
+        "CATEGORY_HINTS:",
+        json.dumps(categories, ensure_ascii=False),
+        "",
+        "Questions:",
     ]
     lines.extend(f"Q{i}: {q}" for i, q in enumerate(questions, 1))
     lines.extend(["", 'Return ONLY JSON: {"programs":[...]} (qid is 1-based).'])
@@ -64,8 +69,16 @@ def plan_user(table_json, questions, categories):
 
 
 def repair_user(table_json, qid, question, error, category):
-    return "\n".join([
-        "TABLE_JSON:", json.dumps(table_json, ensure_ascii=False), "",
-        f"QID: {qid}", f"CATEGORY: {category}", f"QUESTION: {question}", f"ERROR: {error}", "",
-        'Return ONLY JSON: {"qid":...,"ops":[...]}',
-    ])
+    return "\n".join(
+        [
+            "TABLE_JSON:",
+            json.dumps(table_json, ensure_ascii=False),
+            "",
+            f"QID: {qid}",
+            f"CATEGORY: {category}",
+            f"QUESTION: {question}",
+            f"ERROR: {error}",
+            "",
+            'Return ONLY JSON: {"qid":...,"ops":[...]}',
+        ]
+    )

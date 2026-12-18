@@ -10,3 +10,5 @@ annotation_work/
 .DS_Store
 *.log
 *.ipynb
+data/
+.env

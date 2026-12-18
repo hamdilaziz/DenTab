@@ -1,9 +1,18 @@
 from __future__ import annotations
 
+from ..html_utils import sanitize_table_html
+from ..parsing import parse_answers
+from ..prompts import (
+    TQA_HTML_SYSTEM_PROMPT,
+    TQA_SYSTEM_PROMPT,
+    TSR_SYSTEM_PROMPT,
+    TSR_USER_PROMPT,
+    build_tqa_html_prompt,
+    build_tqa_user_prompt,
+)
 from .core import (
     ALL_CATEGORIES,
     ROUTER_TARGET_CATEGORIES,
-    clean_text,
     detect_fuzzy_usage,
     deterministic_plan,
     ensure_invariants,
@@ -16,16 +25,6 @@ from .core import (
     veto_arithmetic_router,
 )
 from .prompts import PLAN_SYSTEM, REPAIR_SYSTEM, ROUTE_SYSTEM, plan_user, repair_user, route_user
-from ..html_utils import sanitize_table_html
-from ..parsing import parse_answers
-from ..prompts import (
-    TQA_HTML_SYSTEM_PROMPT,
-    TQA_SYSTEM_PROMPT,
-    TSR_SYSTEM_PROMPT,
-    TSR_USER_PROMPT,
-    build_tqa_html_prompt,
-    build_tqa_user_prompt,
-)
 
 DEFAULT_ROUTER_CONFIG = {
     "use_model_router": True,
@@ -74,7 +73,7 @@ def _route_questions(backend, questions, allowed_categories, config):
         categories = ["other"] * len(questions)
     else:
         categories = [c if isinstance(c, str) and c in allowed_set else "other" for c in categories]
-    categories = ["other" if veto_arithmetic_router(c, q) else c for c, q in zip(categories, questions)]
+    categories = ["other" if veto_arithmetic_router(c, q) else c for c, q in zip(categories, questions, strict=False)]
     return categories, raw
 
 
@@ -146,12 +145,14 @@ def _route_plan_execute(backend, table_html, questions, baseline, allowed_catego
         ops_source = "deterministic" if deterministic_ops else "model_plan"
         initial_ops = deterministic_ops if deterministic_ops else (programs[qi] if qi < len(programs) else [])
         ops_fixed, notes = ensure_invariants(category, initial_ops, table_json)
-        record.update({
-            "ops_source": ops_source,
-            "ops_initial": initial_ops,
-            "ops_used": ops_fixed,
-            "canonicalize_notes": notes,
-        })
+        record.update(
+            {
+                "ops_source": ops_source,
+                "ops_initial": initial_ops,
+                "ops_used": ops_fixed,
+                "canonicalize_notes": notes,
+            }
+        )
 
         used_fuzzy = detect_fuzzy_usage(exec_table, ops_fixed)
         try:
@@ -191,15 +192,17 @@ def _route_plan_execute(backend, table_html, questions, baseline, allowed_catego
                             allow_fuzzy_header_override=bool(config["allow_fuzzy_header_override"]),
                         ):
                             final[qi] = answer
-                            record.update({
-                                "chosen": "router_repair",
-                                "repair_round": round_idx,
-                                "exec_ok": True,
-                                "exec_answer": answer,
-                                "exec_trace": trace,
-                                "ops_used": fixed,
-                                "canonicalize_notes": repair_notes,
-                            })
+                            record.update(
+                                {
+                                    "chosen": "router_repair",
+                                    "repair_round": round_idx,
+                                    "exec_ok": True,
+                                    "exec_answer": answer,
+                                    "exec_trace": trace,
+                                    "ops_used": fixed,
+                                    "canonicalize_notes": repair_notes,
+                                }
+                            )
                             break
                     except Exception as repair_exc:
                         error = str(repair_exc)

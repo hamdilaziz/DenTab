@@ -37,7 +37,7 @@ def _fixture(tmp_path: Path):
 
     ann_path = tmp_path / "annotations.csv"
     ann_path.write_text(
-        'filename,html\n'
+        "filename,html\n"
         'table_0001.png,"<table><thead><tr><td>A</td></tr></thead><tbody><tr><td>1</td></tr></tbody></table>"\n',
         encoding="utf-8",
     )
@@ -76,7 +76,7 @@ def test_router_html_smoke():
     result = run_router_on_html(
         backend,
         html,
-        ['What is the sum of “Amount”?'],
+        ["What is the sum of “Amount”?"],
         allowed_categories=["aggregation_sum"],
         config={"use_model_router": False, "use_model_planner": False},
     )

@@ -1,62 +1,121 @@
 <p align="center">
-  <img src="assets/header.svg" alt="DenTab" width="100%" />
+  <img src="assets/header.svg" alt="DenTab — real-world table recognition and visual QA" width="100%" />
 </p>
 
 <p align="center">
-  <b>Real-world table recognition and TableVQA on dental estimates</b><br/>
-  2,000 tables · 2,208 questions · 11 QA categories · TSR robustness · Table Router
+  <a href="https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18"><img src="https://img.shields.io/badge/Paper-Springer%20PR%202027-1f6f43?style=for-the-badge&logo=springer&logoColor=white" alt="Springer paper"/></a>
+  <a href="https://zenodo.org/records/25398008"><img src="https://img.shields.io/badge/Dataset-Zenodo-1682D4?style=for-the-badge&logo=zenodo&logoColor=white" alt="Zenodo dataset"/></a>
+  <a href="https://github.com/hamdilaziz/DenTab/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/hamdilaziz/DenTab/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white" alt="CI status"/></a>
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776AB?logo=python&logoColor=white" alt="Python 3.10–3.12"/>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache%202.0-4c1" alt="Apache 2.0"/></a>
+  <img src="https://img.shields.io/badge/backends-vLLM%20%7C%20🤗%20Transformers-orange" alt="vLLM and Transformers backends"/>
+  <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"/></a>
 </p>
 
 <p align="center">
-  <a href="https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18"><img src="https://img.shields.io/badge/Paper-Springer-1f6f43.svg" alt="Springer paper"/></a>
-  <a href="https://zenodo.org/records/22058372"><img src="https://img.shields.io/badge/Dataset-Zenodo-1682D4.svg" alt="Zenodo dataset"/></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB.svg" alt="Python 3.10+"/></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Code%20License-Apache--2.0-4c1.svg" alt="Apache 2.0 license"/></a>
+  <a href="#-quick-start"><b>Quick start</b></a> ·
+  <a href="#-the-dataset"><b>Dataset</b></a> ·
+  <a href="#-benchmarks"><b>Benchmarks</b></a> ·
+  <a href="#-table-router"><b>Table Router</b></a> ·
+  <a href="#%EF%B8%8F-annotation-studio"><b>Annotation Studio</b></a> ·
+  <a href="#-citation"><b>Citation</b></a>
 </p>
 
-# DenTab
+**DenTab** is a benchmark for **Table Structure Recognition (TSR)** and **Table Visual Question Answering (TableVQA)** on real-world French dental estimates (*devis dentaires*). Perception and reasoning are evaluated on the *same* noisy administrative table crops, so you can measure when an accurate table reconstruction does — or does not — translate into correct answers.
 
-**DenTab** is a benchmark for **Table Structure Recognition (TSR)** and **Table Visual Question Answering (TableVQA)** on real-world dental estimates. It uses the same noisy administrative table crops for perception and reasoning experiments, enabling the study of when accurate table reconstruction does—or does not—translate into correct downstream answers.
+> [!NOTE]
+> **News**
+> - **2026-12** — Dataset **v1.1** on Zenodo ([DOI 10.5281/zenodo.25398008](https://doi.org/10.5281/zenodo.25398008)): tables showing personal information were replaced, and image metadata (`width`/`height`) and checksums were corrected. See the [changelog](CHANGELOG.md).
+> - **2026** — DenTab is published in *Pattern Recognition* (Springer, LNCS), pp. 265–279.
 
-> **Dataset.** The complete DenTab dataset, including images, strict HTML annotations and TableVQA labels, is available on **[Zenodo](https://zenodo.org/records/22058372)**.
+---
 
-## Dataset at a glance
+## 🚀 Quick start
+
+```bash
+git clone https://github.com/hamdilaziz/DenTab.git && cd DenTab
+pip install -e '.[vllm,eval]'          # or '.[hf,eval]' for 🤗 Transformers
+
+# download and unzip the dataset from Zenodo into data/
+dentab tsr      --backend vllm --model Qwen/Qwen3-VL-8B-Instruct --images data/images --output outputs/tsr
+dentab eval-tsr --annotations data/test.csv --predictions outputs/tsr/predictions.json
+```
+
+Every experiment of the paper is one `dentab <command>` away — run `dentab --help` for the full list.
+
+```mermaid
+flowchart LR
+    I[🖼️ table image] -->|dentab tsr| H[HTML table]
+    I -->|dentab tqa| A[answers]
+    G[📄 ground-truth HTML] -->|dentab oracle-tqa| A
+    I -->|dentab robustness| D[TSR under<br/>6 degradations]
+    I & G -->|dentab router| R[Table Router<br/>answers]
+    H -->|dentab eval-tsr| M1[(TEDS · S-TEDS<br/>GriTS-Top · Adjacency)]
+    A & R -->|dentab eval-tqa| M2[(exact-match<br/>per category)]
+```
+
+---
+
+## 📊 The dataset
+
+<table>
+<tr>
+<td width="46%" valign="top">
 
 | | DenTab |
 |---|---:|
 | Table images | **2,000** |
 | Train / test | **1,600 / 400** |
-| TableVQA pairs | **2,208** |
+| TableVQA pairs (test) | **2,208** |
 | QA categories | **11** |
 | Median table size | **11 columns × 5 rows** |
-| Tables with merged cells | **66.30%** |
+| Tables with merged cells | **66.3 %** |
+| Max image side | **2048 px** |
 
-<p align="center">
-  <img src="assets/overview.svg" width="92%" alt="DenTab benchmark overview"/>
-</p>
+</td>
+<td width="54%" valign="top">
 
-### Representative samples
+**Download:** [zenodo.org/records/25398008](https://zenodo.org/records/25398008) · DOI [10.5281/zenodo.25398008](https://doi.org/10.5281/zenodo.25398008)
+
+```text
+DenTab/
+├── images/              table_0001.png … table_2000.png
+├── annotations.csv      strict HTML for all tables
+├── train.csv / test.csv the official split
+├── qa_labels.json       2,208 TableVQA pairs (test)
+├── dataset_stats.json
+└── SHA256SUMS.txt
+```
+
+Verify a download with `dentab check-release data/`.
+
+</td>
+</tr>
+</table>
 
 <p align="center">
   <img src="assets/figures/devis_samples.svg" width="92%" alt="Representative DenTab tables"/>
 </p>
 
-### Table structure statistics
+Ground truth follows a **strict HTML grammar**: only `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<td>`, with positive-integer `rowspan`/`colspan`. Images are RGB PNGs; images whose longest side exceeded 2048 px were downscaled (Lanczos) to 2048 px. Details: [`docs/DATASET.md`](docs/DATASET.md).
 
+<details>
+<summary><b>📈 Structure statistics</b></summary>
+<br/>
 <p align="center">
   <img src="assets/figures/column_distribution.png" width="49%" alt="Column distribution"/>
   <img src="assets/figures/spanning_cells.png" width="49%" alt="Merged-cell distribution"/>
 </p>
+</details>
 
-The ground-truth annotations follow a strict HTML grammar using only `<table>`, `<thead>`, `<tbody>`, `<tr>` and `<td>`, together with positive-integer `rowspan` and `colspan` attributes.
+<details>
+<summary><b>❓ The 11 TableVQA categories</b></summary>
+<br/>
+<p align="center"><img src="assets/figures/qa_categories.png" width="88%" alt="QA category distribution"/></p>
 
-### TableVQA categories
-
-<p align="center">
-  <img src="assets/figures/qa_categories.png" width="88%" alt="QA category distribution"/>
-</p>
-
-| Category | Purpose | Count |
+| Category | What it tests | Count |
 |---|---|---:|
 | `lookup_by_header` | Retrieve one cell using another column as the row key | 250 |
 | `lookup_list_by_header` | Retrieve all matching cells in table order | 220 |
@@ -70,195 +129,140 @@ The ground-truth annotations follow a strict HTML grammar using only `<table>`, 
 | `na_from_empty` | Resolve an explicitly empty target cell | 128 |
 | `total_row_value` | Read a value from a total/subtotal row | 200 |
 
-## Installation
+</details>
 
-Clone the repository and install the core package:
+---
 
-```bash
-git clone https://github.com/hamdilaziz/DenTab.git
-cd DenTab
-pip install -e .
-```
+## 🧪 Benchmarks
 
-Install the backend required for your experiments:
+Hugging Face and vLLM backends share the same prompts, parsing and output format. Runs are **resumable**: re-running a command skips samples already in the output.
 
-```bash
-# Hugging Face Transformers
-pip install -e '.[hf]'
-
-# vLLM
-pip install -e '.[vllm]'
-
-# Evaluation metrics
-pip install -e '.[eval]'
-
-# Annotation Studio
-pip install -e '.[app]'
-```
-
-Model configurations are listed in [`configs/models.yaml`](configs/models.yaml).
-
-## Benchmark experiments
-
-The repository provides shared runners for all DenTab experimental settings. Hugging Face and vLLM use the same task definitions and output formats wherever the model API permits it.
-
-| Experiment | Input | Runner |
+| Experiment | Command | Input |
 |---|---|---|
-| Table Structure Recognition | image | `scripts/run_tsr.py` |
-| Image-based TableVQA | image + questions | `scripts/run_tqa.py` |
-| Oracle-HTML TableVQA | ground-truth HTML + questions | `scripts/run_oracle_tqa.py` |
-| TSR robustness | degraded images | `scripts/run_robustness.py` |
-| Table Router | image or ground-truth HTML | `scripts/run_table_router.py` |
-| TSR evaluation | annotations + predictions | `scripts/evaluate_tsr.py` |
-| TableVQA evaluation | labels + predictions | `scripts/evaluate_tqa.py` |
-| Robustness evaluation | annotations + predictions | `scripts/evaluate_robustness.py` |
+| Table Structure Recognition | `dentab tsr` | image |
+| Image-based TableVQA | `dentab tqa` | image + questions |
+| Oracle-HTML TableVQA | `dentab oracle-tqa` | ground-truth HTML + questions |
+| TSR robustness | `dentab robustness` | degraded images |
+| Table Router | `dentab router` | image or ground-truth HTML |
+| TSR evaluation | `dentab eval-tsr` | `test.csv` + predictions |
+| TableVQA evaluation | `dentab eval-tqa` | `qa_labels.json` + predictions |
+| Robustness evaluation | `dentab eval-robustness` | `test.csv` + prediction folder |
 
-### Table Structure Recognition
-
-```bash
-python scripts/run_tsr.py \
-  --backend vllm \
-  --model Qwen/Qwen3-VL-8B-Instruct \
-  --images /path/to/dentab/images \
-  --output outputs/tsr/qwen3vl8b
-```
-
-### Image-based TableVQA
+<details open>
+<summary><b>Example commands</b></summary>
 
 ```bash
-python scripts/run_tqa.py \
-  --backend vllm \
-  --model Qwen/Qwen3-VL-8B-Instruct \
-  --images /path/to/dentab/images \
-  --qa /path/to/qa_labels.json \
-  --output outputs/tqa/qwen3vl8b
+# TableVQA from images
+dentab tqa --backend vllm --model Qwen/Qwen3-VL-8B-Instruct \
+  --images data/images --qa data/qa_labels.json --output outputs/tqa/qwen3vl8b
+dentab eval-tqa --labels data/qa_labels.json --predictions outputs/tqa/qwen3vl8b/predictions.json
+
+# TableVQA from ground-truth HTML (perception removed)
+dentab oracle-tqa --backend hf --model google/gemma-3-12b-it \
+  --annotations data/test.csv --qa data/qa_labels.json --output outputs/oracle/gemma3_12b
+
+# Robustness: JPEG, downscaling, blur, noise, rotation and occlusion (deterministic per image)
+dentab robustness --backend vllm --model Qwen/Qwen3-VL-8B-Instruct \
+  --images data/images --output outputs/robustness/qwen3vl8b --seed 2025
+dentab eval-robustness --annotations data/test.csv --predictions-dir outputs/robustness/qwen3vl8b
 ```
 
-### Oracle-HTML TableVQA
+</details>
 
-```bash
-python scripts/run_oracle_tqa.py \
-  --backend hf \
-  --model google/gemma-3-12b-it \
-  --annotations /path/to/test.csv \
-  --qa /path/to/qa_labels.json \
-  --output outputs/oracle/gemma3_12b
-```
+> [!TIP]
+> Evaluate TSR on **`test.csv`** (not `annotations.csv`): tables without a prediction count as empty, and `eval-tsr` warns when that happens. Predictions are nested by model ID; pass `--model` when a file holds several models.
 
-### Robustness to document degradations
+The models evaluated in the paper are listed in [`configs/models.yaml`](configs/models.yaml); full commands are in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
-The robustness runner evaluates JPEG compression, downscaling, Gaussian blur, Gaussian noise, rotation and occlusion with deterministic per-image randomness.
+---
 
-```bash
-python scripts/run_robustness.py \
-  --backend vllm \
-  --model Qwen/Qwen3-VL-8B-Instruct \
-  --images /path/to/dentab/images \
-  --output outputs/robustness/qwen3vl8b \
-  --seed 2025
-```
+## 🧭 Table Router
 
-See [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) for the complete inference and evaluation commands.
-
-## Table Router Pipeline
-
-The paper shows that arithmetic and consistency errors can persist even when the model is given ground-truth HTML. The **Table Router** introduces a constrained deterministic execution path for suitable questions instead of relying only on free-form model arithmetic.
+Arithmetic and consistency errors persist even when a model is given the **ground-truth** HTML. The Table Router adds a constrained, deterministic execution path for the questions where free-form arithmetic fails.
 
 <p align="center">
-  <img src="assets/table_router.svg" width="94%" alt="Table Router Pipeline"/>
+  <img src="assets/table_router.svg" width="94%" alt="Table Router pipeline"/>
 </p>
 
-The pipeline combines a direct model answer with table serialization, category routing, constrained program generation and exact decimal execution. The baseline answer is replaced only when the deterministic result is considered grounded.
-
-```bash
-python scripts/run_table_router.py \
-  --backend vllm \
-  --model Qwen/Qwen3-VL-8B-Instruct \
-  --source image \
-  --images /path/to/dentab/images \
-  --qa /path/to/qa_labels.json \
-  --output outputs/router/qwen3vl8b.json
+```mermaid
+flowchart LR
+    Q[questions] --> B[baseline answer]
+    Q --> C{route category}
+    T[table] --> J[TABLE_JSON<br/>with row roles]
+    C -->|arithmetic| P[DSL program] --> X[exact decimal<br/>execution]
+    J --> P
+    X -->|grounded?| F[final answer]
+    B -->|otherwise| F
 ```
 
-Use `--source html --annotations /path/to/test.csv` for the oracle-HTML setting. Router configuration is defined in [`configs/router.yaml`](configs/router.yaml), with implementation details in [`docs/TABLE_ROUTER.md`](docs/TABLE_ROUTER.md).
+```bash
+dentab router --backend vllm --model Qwen/Qwen3-VL-8B-Instruct \
+  --source image --images data/images --qa data/qa_labels.json --output outputs/router/qwen3vl8b.json
+```
 
-## Annotation Studio
+Use `--source html --annotations data/test.csv` for the oracle setting. Configuration: [`configs/router.yaml`](configs/router.yaml) · details: [`docs/TABLE_ROUTER.md`](docs/TABLE_ROUTER.md).
 
-DenTab includes a Streamlit application for reviewing and editing table annotations. It supports cell-text editing, header-row control, `rowspan`/`colspan` editing, live HTML preview, progress tracking and source/final comparison.
+---
 
-<div align="center">
-  <video width="94%" controls>
-    <source src="./assets/ui/web_app.mp4" type="video/mp4">
-  </video>
-</div>
+## ✏️ Annotation Studio
 
-<p align="center"><a href="assets/ui/web_app.mp4">Open the Annotation Studio demo video</a></p>
+A Streamlit app for reviewing and editing table annotations: cell editing, header-row control, `rowspan`/`colspan` editing, live HTML preview, progress tracking and source/final comparison.
 
-Run the bundled demo directly after installing the app dependencies:
+<p align="center">▶️ <a href="assets/ui/web_app.mp4"><b>Watch the Annotation Studio demo</b></a></p>
 
 ```bash
 pip install -e '.[app]'
-streamlit run apps/annotator.py
-```
+streamlit run apps/annotator.py                       # bundled demo
 
-For your own images and pre-annotations:
-
-```bash
 DENTAB_IMAGES_DIR=/path/to/images \
 DENTAB_PREANNOTATIONS=/path/to/pre_annotations.json \
 DENTAB_ANNOTATOR_WORKDIR=/path/to/workdir \
-streamlit run apps/annotator.py
+streamlit run apps/annotator.py                       # your own data
 ```
 
-See [`docs/ANNOTATION_STUDIO.md`](docs/ANNOTATION_STUDIO.md) for details.
+See [`docs/ANNOTATION_STUDIO.md`](docs/ANNOTATION_STUDIO.md).
 
-## Evaluation
+---
 
-TSR predictions can be evaluated with **TEDS**, **S-TEDS**, adjacency precision/recall/F1 and **GriTS-Top**:
+## 🗂️ Repository layout
 
-```bash
-python scripts/evaluate_tsr.py \
-  --annotations /path/to/test.csv \
-  --predictions outputs/tsr/qwen3vl8b/predictions.json \
-  --model Qwen/Qwen3-VL-8B-Instruct
-```
-
-TableVQA predictions can be evaluated with:
-
-```bash
-python scripts/evaluate_tqa.py \
-  --labels /path/to/qa_labels.json \
-  --predictions outputs/tqa/qwen3vl8b/predictions.json \
-  --model Qwen/Qwen3-VL-8B-Instruct
-```
-
-## Repository structure
+<details>
+<summary>Show</summary>
 
 ```text
 DenTab/
+├── src/dentab/           # the Python package
+│   ├── cli.py            #   `dentab` command line
+│   ├── backends/         #   vLLM and 🤗 Transformers adapters
+│   ├── tasks/            #   TSR, TableVQA and robustness runners
+│   ├── metrics/          #   TEDS, S-TEDS, GriTS-Top, adjacency, TQA exact match
+│   ├── router/           #   Table Router (routing, DSL, executor)
+│   ├── html_utils.py     #   strict-HTML sanitizer, validator, grid layout
+│   └── release.py        #   dataset release tooling
+├── scripts/              # thin wrappers + release-maintenance scripts
 ├── apps/                 # Streamlit Annotation Studio
-├── assets/               # README figures, samples and demo video
-├── configs/              # model and Table Router configuration
-├── docs/                 # dataset and experiment documentation
+├── configs/              # models and Table Router configuration
+├── docs/                 # dataset, experiments, reproducibility
 ├── examples/             # small runnable examples
-├── scripts/              # experiment and evaluation entry points
-├── src/dentab/           # reusable Python package
-├── tests/                # CPU tests and task smoke tests
-├── CITATION.cff
-├── LICENSE
-└── pyproject.toml
+├── assets/               # figures, samples, demo video
+└── tests/                # CPU-only tests (no GPU or model download needed)
 ```
 
-## Paper and citation
+</details>
 
-**DenTab: A Dataset for Table Recognition and Visual QA on Real-World Dental Estimates**  
-Laziz Hamdi, Amine Tamasna, Thierry Paquet.  
-In *Pattern Recognition*, Springer Nature Switzerland, 2027, pp. 265–279.
+## 🤝 Contributing
 
-- **Official paper:** [Springer](https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18)
-- **Dataset:** [Zenodo record 22058372](https://zenodo.org/records/22058372)
+Bug reports and reproducibility fixes are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-If you use DenTab in your research, please cite the published paper:
+```bash
+pip install -e '.[dev]' && pytest -q && ruff check src scripts tests
+```
+
+## 📝 Citation
+
+**DenTab: A Dataset for Table Recognition and Visual QA on Real-World Dental Estimates**<br/>
+Laziz Hamdi, Amine Tamasna, Thierry Paquet. *Pattern Recognition*, Springer Nature Switzerland, 2027, pp. 265–279.
+[Paper](https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18) · [Dataset](https://zenodo.org/records/25398008)
 
 ```bibtex
 @inproceedings{hamdi2027dentab,
@@ -273,10 +277,6 @@ If you use DenTab in your research, please cite the published paper:
 }
 ```
 
-## License
+## 📄 License
 
-The code in this repository is released under the [Apache License 2.0](LICENSE). Dataset licensing is specified on the [Zenodo record](https://zenodo.org/records/22058372).
-
-## Acknowledgements
-
-DenTab was developed as part of research on robust document understanding and real-world administrative table analysis.
+Code: [Apache License 2.0](LICENSE). Dataset: see the [Zenodo record](https://zenodo.org/records/25398008).

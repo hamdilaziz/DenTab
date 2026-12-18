@@ -1,4 +1,5 @@
-# app.py
+"""DenTab Annotation Studio (Streamlit). Run with: streamlit run apps/annotator.py"""
+
 import json, re, os, shutil
 from pathlib import Path
 from typing import List, Tuple, Optional
@@ -6,7 +7,6 @@ from datetime import datetime
 
 import streamlit as st
 from PIL import Image
-from streamlit.components.v1 import html as st_html
 from bs4 import BeautifulSoup
 from html import escape as html_escape
 

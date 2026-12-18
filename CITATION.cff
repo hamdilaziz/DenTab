@@ -10,7 +10,11 @@ authors:
   - family-names: Paquet
     given-names: Thierry
 repository-code: "https://github.com/hamdilaziz/DenTab"
-url: "https://zenodo.org/records/22058372"
+url: "https://zenodo.org/records/25398008"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25398008
+    description: "DenTab dataset v1.1 (Zenodo)"
 preferred-citation:
   type: conference-paper
   title: "DenTab: A Dataset for Table Recognition and Visual QA on Real-World Dental Estimates"

@@ -1,9 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="330" viewBox="0 0 1400 330">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1736"/><stop offset="1" stop-color="#183d67"/></linearGradient></defs>
-<rect width="1400" height="330" rx="28" fill="url(#g)"/>
-<g fill="none" stroke="#7dd3fc" opacity=".22"><path d="M930 40h380v240H930z"/><path d="M930 105h380M930 170h380M930 235h380M1030 40v240M1140 40v240M1240 40v240"/></g>
-<text x="80" y="140" fill="white" font-family="Arial, sans-serif" font-size="88" font-weight="700">DenTab</text>
-<text x="84" y="195" fill="#bfe6ff" font-family="Arial, sans-serif" font-size="26">Real-world Table Recognition + Visual QA</text>
-<text x="84" y="245" fill="#d9e5f2" font-family="Arial, sans-serif" font-size="20">2,000 tables  •  2,208 questions  •  11 categories  •  Table Router</text>
-<circle cx="1190" cy="165" r="84" fill="#fff" opacity=".08"/><path d="M1135 167h110M1190 112v110" stroke="#fff" stroke-width="9" opacity=".6"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="340" viewBox="0 0 1400 340" role="img" aria-label="DenTab: real-world table recognition and visual question answering">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1736">
+        <animate attributeName="stop-color" values="#0b1736;#0f2547;#0b1736" dur="12s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="1" stop-color="#0e4a5c">
+        <animate attributeName="stop-color" values="#0e4a5c;#183d67;#0e4a5c" dur="12s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#22d3ee" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="grid"><rect x="880" y="48" width="440" height="244" rx="10"/></clipPath>
+    <style>
+      .title { font: 700 92px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #fff; letter-spacing: -1px; }
+      .sub   { font: 400 27px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #bfe6ff; }
+      .meta  { font: 600 19px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #d9e5f2; }
+      .cell  { font: 500 15px 'Consolas', 'Menlo', monospace; fill: #e0f2fe; }
+      .fade  { opacity: 0; animation: in 1s ease-out forwards; }
+      .d1 { animation-delay: .15s } .d2 { animation-delay: .45s } .d3 { animation-delay: .75s }
+      @keyframes in { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+      .pulse { animation: pulse 3.2s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: .18 } 50% { opacity: .5 } }
+      .q { opacity: 0; animation: q 9s ease-in-out infinite; }
+      .q2 { animation-delay: 3s } .q3 { animation-delay: 6s }
+      @keyframes q { 0% { opacity: 0 } 6%,28% { opacity: 1 } 34%,100% { opacity: 0 } }
+      @media (prefers-reduced-motion: reduce) { .fade, .q { opacity: 1; animation: none } .pulse, .scanbar { animation: none } }
+    </style>
+  </defs>
+
+  <rect width="1400" height="340" rx="28" fill="url(#bg)"/>
+
+  <!-- stylised table with a scanning "recognition" band -->
+  <g clip-path="url(#grid)">
+    <rect x="880" y="48" width="440" height="244" fill="#0b2540" opacity=".55"/>
+    <rect x="880" y="48" width="440" height="48" fill="#22d3ee" opacity=".16"/>
+    <g fill="none" stroke="#7dd3fc" stroke-width="1.5" opacity=".55">
+      <path d="M880 96h440M880 145h440M880 194h440M880 243h440"/>
+      <path d="M965 48v244M1125 48v244M1225 48v244"/>
+    </g>
+    <rect x="1125" y="145" width="195" height="98" fill="#a78bfa" class="pulse"/>
+    <g class="cell">
+      <text x="895" y="78">N° dent</text><text x="980" y="78">Acte</text><text x="1140" y="78">Base</text><text x="1240" y="78">Honor.</text>
+      <text x="895" y="127">25</text><text x="980" y="127">HBLD090</text><text x="1140" y="127">90,00</text><text x="1240" y="127">175,00</text>
+      <text x="895" y="176">25</text><text x="980" y="176">HBLD490</text><text x="1170" y="200">rowspan=2</text>
+      <text x="895" y="225">37</text><text x="980" y="225">HBLD073</text>
+      <text x="980" y="274">Total €</text><text x="1140" y="274">210,00</text><text x="1240" y="274">615,00</text>
+    </g>
+    <rect class="scanbar" x="860" y="48" width="90" height="244" fill="url(#scan)">
+      <animate attributeName="x" values="820;1330;820" dur="6s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+  <rect x="880" y="48" width="440" height="244" rx="10" fill="none" stroke="#7dd3fc" stroke-width="2" opacity=".7"/>
+
+  <!-- rotating example questions -->
+  <g font-family="'Segoe UI', Arial, sans-serif" font-size="17" fill="#fde68a">
+    <text x="880" y="318" class="q">Q: What is the sum of “Honoraires”?  →  615,00 €</text>
+    <text x="880" y="318" class="q q2">Q: How many rows have “N° dent” = 25?  →  2</text>
+    <text x="880" y="318" class="q q3">Q: Which act has the highest “Base”?  →  HBLD090</text>
+  </g>
+
+  <text x="80" y="150" class="title fade d1">DenTab</text>
+  <text x="84" y="205" class="sub fade d2">Real-world Table Recognition + Visual QA</text>
+  <text x="84" y="256" class="meta fade d3">2,000 tables  •  2,208 questions  •  11 categories  •  Table Router</text>
 </svg>

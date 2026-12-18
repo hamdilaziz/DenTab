@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import tempfile
 
-from .base import Backend
+from .base import Backend, merge_system_into_user
 
 
 class HFBackend(Backend):
@@ -46,6 +46,7 @@ class HFBackend(Backend):
         elif "gemma-3" in model_name:
             self.kind = "gemma3"
             from transformers import Gemma3ForConditionalGeneration
+
             self.processor = AutoProcessor.from_pretrained(model_id)
             self.model = Gemma3ForConditionalGeneration.from_pretrained(
                 model_id,
@@ -59,6 +60,7 @@ class HFBackend(Backend):
         elif "ministral-3" in model_name:
             self.kind = "ministral3"
             from transformers import Mistral3ForConditionalGeneration
+
             self.processor = AutoProcessor.from_pretrained(model_id)
             self.model = Mistral3ForConditionalGeneration.from_pretrained(
                 model_id,
@@ -125,11 +127,7 @@ class HFBackend(Backend):
                     system = str(content)
             elif message.get("role") == "user":
                 user_content = message.get("content", "")
-        if isinstance(user_content, list):
-            merged = list(user_content) + ([{"type": "text", "text": system}] if system else [])
-        else:
-            merged = (system + "\n\n" + str(user_content or "")).strip()
-        return [{"role": "user", "content": merged}]
+        return [{"role": "user", "content": merge_system_into_user(system, user_content)}]
 
     def _decode_chat(self, messages, max_new_tokens):
         processor = self.processor
@@ -150,6 +148,11 @@ class HFBackend(Backend):
                 return_tensors="pt",
             )
         inputs = {k: (v.to(self.input_device) if hasattr(v, "to") else v) for k, v in inputs.items()}
+        model_dtype = getattr(self.model, "dtype", None)
+        for key, value in inputs.items():
+            # Vision processors return float32 pixels; bf16/fp16 models need them cast.
+            if model_dtype is not None and hasattr(value, "is_floating_point") and value.is_floating_point():
+                inputs[key] = value.to(model_dtype)
         prompt_len = inputs["input_ids"].shape[-1]
         with self.torch.inference_mode():
             output = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
@@ -205,6 +208,7 @@ class HFBackend(Backend):
 
         if self.kind == "molmo":
             from transformers import GenerationConfig
+
             prompt = (system + "\n\n" + user).strip()
             inputs = self.processor.process(images=[image], text=prompt)
             inputs = {k: v.to(self.input_device).unsqueeze(0) for k, v in inputs.items()}
@@ -212,7 +216,7 @@ class HFBackend(Backend):
             with self.torch.inference_mode():
                 output = self.model.generate_from_batch(inputs, config, tokenizer=self.processor.tokenizer)
             return self.processor.tokenizer.decode(
-                output[0, inputs["input_ids"].size(1):],
+                output[0, inputs["input_ids"].size(1) :],
                 skip_special_tokens=True,
             )
 
