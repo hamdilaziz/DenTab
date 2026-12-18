@@ -1,6 +1,6 @@
 # Experiments
 
-DenTab provides shared command-line runners for the benchmark experiments. Hugging Face Transformers and vLLM use the same task prompts and output formats wherever the model API permits it.
+All experiments run through the `dentab` command line (installed with the package). Hugging Face Transformers (`--backend hf`) and vLLM (`--backend vllm`) share the same prompts, parsing and output format. The older `python scripts/run_*.py` / `scripts/evaluate_*.py` entry points still work and simply forward to `dentab`.
 
 ## Installation
 
@@ -8,111 +8,79 @@ DenTab provides shared command-line runners for the benchmark experiments. Huggi
 pip install -e .
 pip install -e '.[hf]'      # Hugging Face backend
 pip install -e '.[vllm]'    # vLLM backend
-pip install -e '.[eval]'    # TSR evaluation metrics
+pip install -e '.[eval]'    # TEDS (apted); GriTS ships with the package
 ```
 
-Model identifiers used by the benchmark code are listed in [`../configs/models.yaml`](../configs/models.yaml).
+Model identifiers evaluated in the paper are listed in [`../configs/models.yaml`](../configs/models.yaml). Below, `data/` is the unzipped Zenodo record.
+
+## Output format and resuming
+
+Every runner writes to its `--output` folder:
+
+| File | Content |
+|---|---|
+| `predictions.json` | `{model_id: {filename: prediction}}` — sanitized HTML (TSR) or `{"answers": [...]}` (TableVQA) |
+| `raw.json` | raw model outputs, same nesting |
+| `meta.json` | model, timing and environment |
+
+Runs are resumable: samples already present in `predictions.json` are skipped. Pass `--no-resume` to recompute them. Several models can share one output folder; evaluators then need `--model`.
 
 ## Table Structure Recognition
 
 ```bash
-python scripts/run_tsr.py \
-  --backend vllm \
-  --model Qwen/Qwen3-VL-8B-Instruct \
-  --images /path/to/images \
-  --output outputs/tsr/qwen3vl8b
-```
+dentab tsr --backend vllm --model Qwen/Qwen3-VL-8B-Instruct \
+  --images data/images --output outputs/tsr/qwen3vl8b
 
-Evaluate predictions with TEDS, S-TEDS, adjacency precision/recall/F1 and GriTS-Top:
-
-```bash
-python scripts/evaluate_tsr.py \
-  --annotations /path/to/test.csv \
+dentab eval-tsr --annotations data/test.csv \
   --predictions outputs/tsr/qwen3vl8b/predictions.json \
-  --model Qwen/Qwen3-VL-8B-Instruct
+  --output outputs/tsr/qwen3vl8b/report.json
 ```
+
+`eval-tsr` reports TEDS, S-TEDS, GriTS-Top and a cell-adjacency F1 (see [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for how these relate to the paper). Missing predictions are scored as empty tables and counted in `num_missing`. To evaluate only the test split, run TSR on the test images or evaluate against `test.csv`.
 
 ## Image-based TableVQA
 
 ```bash
-python scripts/run_tqa.py \
-  --backend vllm \
-  --model Qwen/Qwen3-VL-8B-Instruct \
-  --images /path/to/images \
-  --qa /path/to/qa_labels.json \
-  --output outputs/tqa/qwen3vl8b
+dentab tqa --backend vllm --model Qwen/Qwen3-VL-8B-Instruct \
+  --images data/images --qa data/qa_labels.json --output outputs/tqa/qwen3vl8b
+
+dentab eval-tqa --labels data/qa_labels.json --predictions outputs/tqa/qwen3vl8b/predictions.json
 ```
 
-Evaluate TableVQA predictions:
-
-```bash
-python scripts/evaluate_tqa.py \
-  --labels /path/to/qa_labels.json \
-  --predictions outputs/tqa/qwen3vl8b/predictions.json \
-  --model Qwen/Qwen3-VL-8B-Instruct
-```
+Accuracy is exact match after normalization (case, whitespace, currency symbols, spaces before `,`/`.`), overall and per category.
 
 ## Oracle-HTML TableVQA
 
-This setting removes visual perception errors and tests reasoning directly from ground-truth HTML.
+Removes perception errors: the model reads the ground-truth HTML instead of the image.
 
 ```bash
-python scripts/run_oracle_tqa.py \
-  --backend hf \
-  --model google/gemma-3-12b-it \
-  --annotations /path/to/test.csv \
-  --qa /path/to/qa_labels.json \
-  --output outputs/oracle/gemma3_12b
-```
+dentab oracle-tqa --backend hf --model google/gemma-3-12b-it \
+  --annotations data/test.csv --qa data/qa_labels.json --output outputs/oracle/gemma3_12b
 
-The output can be evaluated with `scripts/evaluate_tqa.py` in the same way as image-based TableVQA predictions.
+dentab eval-tqa --labels data/qa_labels.json --predictions outputs/oracle/gemma3_12b/predictions.json
+```
 
 ## Robustness
 
-```bash
-python scripts/run_robustness.py \
-  --backend vllm \
-  --model Qwen/Qwen3-VL-8B-Instruct \
-  --images /path/to/images \
-  --output outputs/robustness/qwen3vl8b \
-  --seed 2025
-```
-
-The suite covers JPEG compression, downscaling, Gaussian blur, Gaussian noise, rotation and occlusion using deterministic per-image randomness.
-
-Evaluate the generated robustness predictions with:
+JPEG compression, downscaling, Gaussian blur, Gaussian noise, rotation and occlusion, with deterministic per-image randomness (`--seed`).
 
 ```bash
-python scripts/evaluate_robustness.py \
-  --annotations /path/to/test.csv \
-  --predictions-dir outputs/robustness/qwen3vl8b \
-  --model Qwen/Qwen3-VL-8B-Instruct
+dentab robustness --backend vllm --model Qwen/Qwen3-VL-8B-Instruct \
+  --images data/images --output outputs/robustness/qwen3vl8b --seed 2025
+
+dentab eval-robustness --annotations data/test.csv --predictions-dir outputs/robustness/qwen3vl8b
 ```
 
 ## Table Router
 
-Image-based setting:
-
 ```bash
-python scripts/run_table_router.py \
-  --backend vllm \
-  --model Qwen/Qwen3-VL-8B-Instruct \
-  --source image \
-  --images /path/to/images \
-  --qa /path/to/qa_labels.json \
-  --output outputs/router/qwen3vl8b.json
+# image setting: baseline answer + TSR + routed deterministic execution
+dentab router --backend vllm --model Qwen/Qwen3-VL-8B-Instruct \
+  --source image --images data/images --qa data/qa_labels.json --output outputs/router/qwen3vl8b.json
+
+# oracle-HTML setting
+dentab router --backend hf --model google/gemma-3-12b-it \
+  --source html --annotations data/test.csv --qa data/qa_labels.json --output outputs/router/gemma3_12b.json
 ```
 
-Oracle-HTML setting:
-
-```bash
-python scripts/run_table_router.py \
-  --backend hf \
-  --model google/gemma-3-12b-it \
-  --source html \
-  --annotations /path/to/test.csv \
-  --qa /path/to/qa_labels.json \
-  --output outputs/router/gemma3_12b.json
-```
-
-Router settings are defined in [`../configs/router.yaml`](../configs/router.yaml). The output `answers` can be evaluated against `qa_labels.json` with the TableVQA evaluation utilities.
+The router output is resumable too. Each entry holds the final `answers`, the `baseline_answers` and a per-question `debug` trace. Settings live in [`../configs/router.yaml`](../configs/router.yaml).

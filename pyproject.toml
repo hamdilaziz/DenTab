@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "dentab"
-version = "1.0.0"
+version = "1.1.0"
 description = "Benchmark toolkit for DenTab: real-world table recognition and TableVQA"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [
   {name = "Laziz Hamdi"},
   {name = "Amine Tamasna"},
@@ -25,9 +26,20 @@ dependencies = [
   "tqdm>=4.66",
 ]
 
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+]
+
+[project.scripts]
+dentab = "dentab.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/hamdilaziz/DenTab"
 Paper = "https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18"
+Issues = "https://github.com/hamdilaziz/DenTab/issues"
 Dataset = "https://zenodo.org/records/22058372"
 
 [project.optional-dependencies]
@@ -40,11 +52,20 @@ hf = [
 ]
 vllm = ["torch>=2.4", "vllm>=0.8"]
 app = ["streamlit>=1.40", "streamlit-aggrid>=1.0"]
-eval = ["apted>=1.0.3", "grits-metric>=0.1"]
-dev = ["pytest>=8", "ruff>=0.8", "matplotlib>=3.8"]
+eval = ["apted>=1.0.3"]
+dev = ["pytest>=8", "ruff>=0.8", "matplotlib>=3.8", "apted>=1.0.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["apps/annotator.py", "src/dentab/metrics/grits.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B023", "B027"]  # closures are called immediately; Backend.close is an optional hook
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

@@ -1,20 +1,9 @@
 #!/usr/bin/env python3
-from __future__ import annotations
+"""Backward-compatible wrapper for `dentab eval-tqa` (see `dentab eval-tqa --help`)."""
 
-import argparse
-import json
+import sys
 
-from dentab.metrics import evaluate_tqa
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Evaluate DenTab TableVQA predictions")
-    parser.add_argument("--labels", required=True)
-    parser.add_argument("--predictions", required=True)
-    parser.add_argument("--model", help="Model key when predictions are nested by model ID")
-    args = parser.parse_args()
-    print(json.dumps(evaluate_tqa(args.labels, args.predictions, args.model), indent=2))
-
+from dentab.cli import main
 
 if __name__ == "__main__":
-    main()
+    main(["eval-tqa", *sys.argv[1:]])

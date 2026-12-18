@@ -25,13 +25,30 @@ def save_json(path, obj) -> None:
     tmp.replace(path)
 
 
+def select_model_predictions(predictions: dict, model_id: str | None, is_entry) -> dict:
+    """Unwrap runner output nested as ``{model_id: {filename: prediction}}``.
+
+    ``is_entry(value)`` tells whether a value is already a per-file prediction. Flat
+    predictions are returned unchanged. Nested predictions are unwrapped with ``model_id``,
+    or automatically when they contain a single model; otherwise a ``ValueError`` names
+    the available models instead of silently scoring every sample as wrong.
+    """
+    predictions = predictions or {}
+    if model_id is not None and isinstance(predictions.get(model_id), dict):
+        return predictions[model_id]
+    nested = [k for k, v in predictions.items() if isinstance(v, dict) and not is_entry(v)]
+    if not nested:
+        return predictions
+    if model_id is not None:
+        raise ValueError(f"model {model_id!r} not found; available: {sorted(nested)}")
+    if len(nested) == 1 and len(nested) == len(predictions):
+        return predictions[nested[0]]
+    raise ValueError(f"predictions contain several models, pass --model: {sorted(nested)}")
+
+
 def image_paths(directory):
     extensions = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}
-    return sorted(
-        path
-        for path in Path(directory).iterdir()
-        if path.is_file() and path.suffix.lower() in extensions
-    )
+    return sorted(path for path in Path(directory).iterdir() if path.is_file() and path.suffix.lower() in extensions)
 
 
 def set_seed(seed: int = 2025) -> None:

@@ -11,7 +11,7 @@ from ..parsing import parse_answers
 from ..prompts import (
     TQA_HTML_SYSTEM_PROMPT,
     TQA_SYSTEM_PROMPT,
-    build_tqa_html_prompt,
+    build_oracle_tqa_prompt,
     build_tqa_user_prompt,
 )
 
@@ -113,7 +113,7 @@ def run_oracle_tqa(
                 raise KeyError(f"{filename!r} is missing from {annotations_csv}")
             text = backend.generate_text(
                 TQA_HTML_SYSTEM_PROMPT,
-                build_tqa_html_prompt(str(annotations.loc[filename, "html"]), questions),
+                build_oracle_tqa_prompt(str(annotations.loc[filename, "html"]), questions),
                 max_new_tokens,
             )
             answers = parse_answers(text, len(questions))
