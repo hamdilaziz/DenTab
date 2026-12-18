@@ -16,5 +16,5 @@ def test_examples_are_self_consistent():
 
 def test_public_links_are_present():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "https://zenodo.org/records/22058372" in readme
+    assert "https://zenodo.org/records/25398008" in readme
     assert "https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18" in readme

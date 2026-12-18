@@ -40,7 +40,7 @@ dentab = "dentab.cli:main"
 Homepage = "https://github.com/hamdilaziz/DenTab"
 Paper = "https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18"
 Issues = "https://github.com/hamdilaziz/DenTab/issues"
-Dataset = "https://zenodo.org/records/22058372"
+Dataset = "https://zenodo.org/records/25398008"
 
 [project.optional-dependencies]
 hf = [

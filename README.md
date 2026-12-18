@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18"><img src="https://img.shields.io/badge/Paper-Springer%20PR%202027-1f6f43?style=for-the-badge&logo=springer&logoColor=white" alt="Springer paper"/></a>
-  <a href="https://zenodo.org/records/22058372"><img src="https://img.shields.io/badge/Dataset-Zenodo-1682D4?style=for-the-badge&logo=zenodo&logoColor=white" alt="Zenodo dataset"/></a>
+  <a href="https://zenodo.org/records/25398008"><img src="https://img.shields.io/badge/Dataset-Zenodo-1682D4?style=for-the-badge&logo=zenodo&logoColor=white" alt="Zenodo dataset"/></a>
   <a href="https://github.com/hamdilaziz/DenTab/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/hamdilaziz/DenTab/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white" alt="CI status"/></a>
 </p>
 <p align="center">
@@ -27,7 +27,7 @@
 
 > [!NOTE]
 > **News**
-> - **2026-12** — Dataset **v1.1** on Zenodo: tables showing personal information were replaced, and image metadata (`width`/`height`) and checksums were corrected. See the [changelog](CHANGELOG.md).
+> - **2026-12** — Dataset **v1.1** on Zenodo ([DOI 10.5281/zenodo.25398008](https://doi.org/10.5281/zenodo.25398008)): tables showing personal information were replaced, and image metadata (`width`/`height`) and checksums were corrected. See the [changelog](CHANGELOG.md).
 > - **2026** — DenTab is published in *Pattern Recognition* (Springer, LNCS), pp. 265–279.
 
 ---
@@ -77,7 +77,7 @@ flowchart LR
 </td>
 <td width="54%" valign="top">
 
-**Download:** [zenodo.org/records/22058372](https://zenodo.org/records/22058372)
+**Download:** [zenodo.org/records/25398008](https://zenodo.org/records/25398008) · DOI [10.5281/zenodo.25398008](https://doi.org/10.5281/zenodo.25398008)
 
 ```text
 DenTab/
@@ -262,7 +262,7 @@ pip install -e '.[dev]' && pytest -q && ruff check src scripts tests
 
 **DenTab: A Dataset for Table Recognition and Visual QA on Real-World Dental Estimates**<br/>
 Laziz Hamdi, Amine Tamasna, Thierry Paquet. *Pattern Recognition*, Springer Nature Switzerland, 2027, pp. 265–279.
-[Paper](https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18) · [Dataset](https://zenodo.org/records/22058372)
+[Paper](https://link.springer.com/chapter/10.1007/978-3-032-31663-9_18) · [Dataset](https://zenodo.org/records/25398008)
 
 ```bibtex
 @inproceedings{hamdi2027dentab,
@@ -279,4 +279,4 @@ Laziz Hamdi, Amine Tamasna, Thierry Paquet. *Pattern Recognition*, Springer Natu
 
 ## 📄 License
 
-Code: [Apache License 2.0](LICENSE). Dataset: see the [Zenodo record](https://zenodo.org/records/22058372).
+Code: [Apache License 2.0](LICENSE). Dataset: see the [Zenodo record](https://zenodo.org/records/25398008).

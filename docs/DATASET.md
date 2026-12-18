@@ -1,6 +1,6 @@
 # DenTab dataset format
 
-The dataset is available on [Zenodo](https://zenodo.org/records/22058372). It contains **2,000 table images**, split into **1,600 training** and **400 test** samples. The test set comes with **2,208 TableVQA question-answer pairs in 11 categories**.
+The dataset is available on [Zenodo](https://zenodo.org/records/25398008). It contains **2,000 table images**, split into **1,600 training** and **400 test** samples. The test set comes with **2,208 TableVQA question-answer pairs in 11 categories**.
 
 ## Files
 
